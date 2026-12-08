@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập – Bài 25: Hô Hấp Tế Bào (KHTN 7)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --base-font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --base-font-size: 16px;
+            }
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e9f9f0 0%, #fefce8 50%, #eaf6ff 100%);
+            background-attachment: fixed;
+            color: #1e293b;
+            font-size: var(--base-font-size);
+            line-height: 1.65;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng chữ nổi 3D màu xanh lá cây nổi bật */
+        .title-3d-green {
+            font-family: 'Nunito', 'Be Vietnam Pro', sans-serif;
+            font-weight: 900;
+            color: #16a34a;
+            -webkit-text-stroke: 2px #ffffff;
+            paint-order: stroke fill;
+            text-shadow:
+                0 1px 0 #15803d,
+                0 2px 0 #15803d,
+                0 3px 0 #166534,
+                0 4px 0 #166534,
+                0 5px 0 #14532d,
+                0 6px 0 #14532d,
+                0 10px 18px rgba(20, 83, 45, 0.28);
+            letter-spacing: 0.02em;
+        }
+
+        @media (max-width: 640px) {
+            .title-3d-green {
+                -webkit-text-stroke: 1.5px #ffffff;
+                text-shadow:
+                    0 1px 0 #15803d,
+                    0 2px 0 #166534,
+                    0 3px 0 #14532d,
+                    0 6px 12px rgba(20, 83, 45, 0.25);
+            }
+        }
+
+        /* Hiệu ứng phóng nhẹ khi hiện đáp án */
+        @keyframes popIn {
+            0% {
+                opacity: 0.4;
+                transform: scale(0.92);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.03);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Trạng thái chỗ trống tương tác */
+        .reveal-slot {
+            transition: all 0.22s ease;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .reveal-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.07);
+        }
+
+        .reveal-slot:active {
+            transform: scale(0.98);
+        }
+
+        /* Kiểu dáng chỗ trống HĐ1 (xanh lá pastel) */
+        .slot-hd1 {
+            background-color: #f0fdf4;
+            border: 2.5px dashed #4ade80;
+            color: #15803d;
+        }
+        .slot-hd1:hover {
+            background-color: #dcfce7;
+            border-color: #16a34a;
+        }
+        .slot-hd1.revealed {
+            background-color: #dcfce7;
+            border: 2.5px solid #16a34a;
+            color: #14532d;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+        }
+
+        /* Kiểu dáng chỗ trống HĐ2 (tím / cam pastel) */
+        .slot-hd2 {
+            background-color: #faf5ff;
+            border: 2.5px dashed #c084fc;
+            color: #7e22ce;
+        }
+        .slot-hd2:hover {
+            background-color: #f3e8ff;
+            border-color: #9333ea;
+        }
+        .slot-hd2.revealed {
+            background-color: #fff7ed;
+            border: 2.5px solid #ea580c;
+            color: #7c2d12;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.15);
+        }
+
+        /* Ẩn/hiện nội dung trong ô */
+        .reveal-slot .answer-content {
+            display: none;
+        }
+        .reveal-slot.revealed .placeholder-content {
+            display: none;
+        }
+        .reveal-slot.revealed .answer-content {
+            display: inline-flex;
+        }
+        .reveal-slot.revealed .answer-content-block {
+            display: block;
+        }
+        .reveal-slot .answer-content-block {
+            display: none;
+        }
+
+        /* Tùy chỉnh thanh cuộn nhẹ nhàng */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Nút lọc đang chọn */
+        .tab-btn.active {
+            background-color: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+        }
+    </style>
+</head>
+<body class="w-full min-h-screen flex flex-col">
+
+    <!-- HEADER & TIÊU ĐỀ 3D -->
+    <header class="w-full pt-5 pb-4 px-3 sm:px-6 lg:px-10 text-center">
+        <div class="max-w-[1600px] mx-auto">
+            <h1 class="title-3d-green text-2xl sm:text-4xl lg:text-5xl xl:text-[3.3rem] leading-tight uppercase tracking-wide">
+                PHIẾU HỌC TẬP – BÀI 25: HÔ HẤP TẾ BÀO
+            </h1>
+            <div class="mt-2 inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-emerald-200 px-5 py-1.5 rounded-full shadow-sm">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                <p class="text-emerald-800 font-bold text-base sm:text-xl">
+                    Môn: Khoa học tự nhiên 7 <span class="font-medium text-emerald-600 hidden sm:inline">• Kết nối tri thức với cuộc sống</span>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- THANH CÔNG CỤ ĐIỀU KHIỂN (STICKY) -->
+    <nav class="sticky top-0 z-40 w-full px-3 sm:px-6 lg:px-10 py-2.5 bg-white/85 backdrop-blur-md border-y border-emerald-100 shadow-sm">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Bộ lọc chế độ xem -->
+            <div class="flex items-center gap-1.5 bg-emerald-50/90 p-1.5 rounded-2xl border border-emerald-200">
+                <button onclick="setFilter('all')" id="tab-all" class="tab-btn active px-3.5 py-1.5 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer">
+                    Xem tất cả
+                </button>
+                <button onclick="setFilter('hd1')" id="tab-hd1" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-sm sm:text-base text-emerald-800 hover:bg-emerald-100 transition cursor-pointer">
+                    Hoạt động 1
+                </button>
+                <button onclick="setFilter('hd2')" id="tab-hd2" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-sm sm:text-base text-purple-800 hover:bg-purple-100 transition cursor-pointer">
+                    Hoạt động 2
+                </button>
+            </div>
+
+            <!-- Tiến độ & Nút thao tác -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Bộ đếm tiến độ -->
+                <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-1.5 rounded-xl font-bold text-sm sm:text-base shadow-sm">
+                    <span>🎯 Đã mở:</span>
+                    <span id="progress-count" class="text-emerald-700 font-extrabold text-base sm:text-lg">0 / 0</span>
+                    <span class="hidden sm:inline">đáp án</span>
+                </div>
+
+                <!-- Hiện tất cả -->
+                <button onclick="revealAll()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    <span>👁️</span> <span>Hiện tất cả</span>
+                </button>
+
+                <!-- Ẩn tất cả -->
+                <button onclick="hideAll()" class="flex items-center gap-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base shadow-sm transition cursor-pointer">
+                    <span>↺</span> <span>Ẩn tất cả</span>
+                </button>
+
+                <!-- Bật/Tắt âm thanh -->
+                <button onclick="toggleSound()" id="btn-sound" title="Bật/Tắt âm thanh phản hồi" class="flex items-center gap-1 bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-bold px-3 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <!-- Tăng / Giảm cỡ chữ -->
+                <div class="flex items-center bg-slate-100 border border-slate-300 rounded-xl overflow-hidden">
+                    <button onclick="changeFontSize(-2)" title="Giảm cỡ chữ" class="px-3 py-1.5 font-extrabold text-slate-700 hover:bg-slate-200 text-sm sm:text-base transition cursor-pointer">A-</button>
+                    <div class="w-px h-5 bg-slate-300"></div>
+                    <button onclick="changeFontSize(2)" title="Tăng cỡ chữ" class="px-3 py-1.5 font-extrabold text-slate-700 hover:bg-slate-200 text-sm sm:text-base transition cursor-pointer">A+</button>
+                </div>
+
+                <!-- Toàn màn hình -->
+                <button onclick="toggleFullscreen()" id="btn-fullscreen" title="Chế độ Toàn màn hình" class="flex items-center gap-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 font-bold px-3 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                    <span id="fs-icon">⛶</span> <span class="hidden md:inline" id="fs-text">Toàn màn hình</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NỘI DUNG CHÍNH FULL WIDTH -->
+    <main class="flex-1 w-full px-3 sm:px-6 lg:px-10 py-6">
+        <div class="max-w-[1600px] mx-auto space-y-8">
+
+            <!-- THANH THÔNG TIN HỌC SINH -->
+            <section class="bg-white/80 backdrop-blur-sm border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-6 flex items-center gap-3">
+                        <label for="student-name" class="font-bold text-emerald-900 whitespace-nowrap">Họ và tên:</label>
+                        <input id="student-name" type="text" placeholder="Nhập họ và tên học sinh..." class="w-full bg-emerald-50/70 border-b-2 border-emerald-300 focus:border-emerald-600 focus:outline-none px-3 py-1.5 rounded-t-xl text-slate-800 font-semibold">
+                    </div>
+                    <div class="md:col-span-3 flex items-center gap-3">
+                        <label for="student-class" class="font-bold text-emerald-900 whitespace-nowrap">Lớp:</label>
+                        <input id="student-class" type="text" placeholder="VD: 7A1" class="w-full bg-emerald-50/70 border-b-2 border-emerald-300 focus:border-emerald-600 focus:outline-none px-3 py-1.5 rounded-t-xl text-slate-800 font-semibold">
+                    </div>
+                    <div class="md:col-span-3 flex items-center gap-3">
+                        <label for="student-group" class="font-bold text-emerald-900 whitespace-nowrap">Nhóm:</label>
+                        <input id="student-group" type="text" placeholder="VD: Nhóm 1" class="w-full bg-emerald-50/70 border-b-2 border-emerald-300 focus:border-emerald-600 focus:outline-none px-3 py-1.5 rounded-t-xl text-slate-800 font-semibold">
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- HOẠT ĐỘNG 1: TÌM HIỂU QUÁ TRÌNH HÔ HẤP TẾ BÀO (XANH LÁ)   -->
+            <!-- ========================================================= -->
+            <section id="section-hd1" class="bg-[#f2fdf6]/95 border-2 border-emerald-300 rounded-3xl p-5 sm:p-7 lg:p-8 shadow-md space-y-7">
+                
+                <!-- Tiêu đề Hoạt động 1 + Nút mở/ẩn riêng -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-emerald-200 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-emerald-600 text-white font-black px-4 py-1.5 rounded-2xl shadow-sm text-lg sm:text-xl">HOẠT ĐỘNG 1</span>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-emerald-900">
+                            Tìm hiểu quá trình hô hấp tế bào
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSection('section-hd1', true)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                            ✓ Mở hết HĐ này
+                        </button>
+                        <button onclick="toggleSection('section-hd1', false)" class="bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                            ✕ Ẩn hết HĐ này
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hướng dẫn & Nút mở Sơ đồ Hình 25.1 -->
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-white/90 border border-emerald-200 rounded-2xl p-4">
+                    <p class="text-emerald-950 font-medium italic">
+                        📖 <strong>Hướng dẫn:</strong> Đọc mục I và quan sát Hình 25.1 trong SGK, hoàn thành các yêu cầu sau.
+                    </p>
+                    <button onclick="toggleDiagram()" id="btn-diagram" class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl shadow-sm text-sm sm:text-base transition cursor-pointer">
+                        <span>🔬</span>
+                        <span id="diagram-btn-text">Xem sơ đồ minh họa Hình 25.1: Hô hấp ở tế bào</span>
+                    </button>
+                </div>
+
+                <!-- SƠ ĐỒ MINH HỌA HÌNH 25.1 (SVG TRỰC QUAN) -->
+                <div id="diagram-container" class="hidden bg-white border-2 border-teal-200 rounded-3xl p-4 sm:p-6 shadow-inner">
+                    <div class="text-center mb-3">
+                        <span class="inline-block bg-teal-100 text-teal-900 font-extrabold px-4 py-1 rounded-full text-base sm:text-lg">
+                            Hình 25.1: Sơ đồ minh họa quá trình hô hấp ở tế bào (tại Ti thể)
+                        </span>
+                    </div>
+                    <div class="w-full overflow-x-auto">
+                        <svg viewBox="0 0 960 320" class="w-full max-w-4xl mx-auto h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="cellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#bae6fd" />
+                                    <stop offset="100%" stop-color="#38bdf8" />
+                                </linearGradient>
+                                <linearGradient id="mitoOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fda4af" />
+                                    <stop offset="100%" stop-color="#fb7185" />
+                                </linearGradient>
+                                <linearGradient id="mitoInner" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="100%" stop-color="#fde047" />
+                                </linearGradient>
+                                <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#15803d" />
+                                </marker>
+                                <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L9,3 z" fill="#c2410c" />
+                                </marker>
+                            </defs>
+
+                            <!-- TẾ BÀO BÊN TRÁI -->
+                            <g transform="translate(30, 35)">
+                                <text x="115" y="15" text-anchor="middle" font-size="18" font-weight="800" fill="#0369a1">TẾ BÀO NHÂN THỰC</text>
+                                <!-- Màng tế bào -->
+                                <ellipse cx="115" cy="140" rx="105" ry="95" fill="url(#cellGrad)" stroke="#0284c7" stroke-width="5"/>
+                                <!-- Nhân tế bào -->
+                                <circle cx="95" cy="115" r="36" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+                                <circle cx="95" cy="115" r="14" fill="#c2410c"/>
+                                <text x="95" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Nhân</text>
+                                <!-- Một vài ti thể nhỏ -->
+                                <ellipse cx="155" cy="165" rx="22" ry="12" transform="rotate(-25 155 165)" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+                                <ellipse cx="65" cy="180" rx="18" ry="10" transform="rotate(20 65 180)" fill="#fda4af" stroke="#e11d48" stroke-width="2"/>
+                                <!-- Vòng tròn phóng to ti thể -->
+                                <circle cx="155" cy="165" r="28" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="6,4"/>
+                            </g>
+
+                            <!-- Đường nối phóng to -->
+                            <line x1="205" y1="178" x2="365" y2="75" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,5"/>
+                            <line x1="205" y1="222" x2="365" y2="265" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,5"/>
+
+                            <!-- TI THỂ PHÓNG TO BÊN PHẢI -->
+                            <g transform="translate(340, 20)">
+                                <text x="290" y="20" text-anchor="middle" font-size="20" font-weight="800" fill="#be123c">TI THỂ (Nơi thực hiện hô hấp tế bào)</text>
+                                
+                                <!-- Vỏ ngoài Ti thể -->
+                                <rect x="30" y="45" width="520" height="220" rx="110" ry="110" fill="url(#mitoOuter)" stroke="#be123c" stroke-width="5"/>
+                                <!-- Màng trong gấp nếp -->
+                                <path d="M 95 95 C 140 70, 180 120, 225 90 C 270 60, 310 120, 355 90 C 400 60, 445 100, 480 95 C 510 130, 510 180, 480 215 C 430 235, 390 185, 345 215 C 300 245, 260 185, 215 215 C 170 245, 130 195, 95 215 C 65 180, 65 130, 95 95 Z" fill="url(#mitoInner)" stroke="#ca8a04" stroke-width="3.5" opacity="0.92"/>
+
+                                <!-- Chất tham gia (Đầu vào) -->
+                                <rect x="55" y="102" width="155" height="106" rx="18" fill="#ffffff" fill-opacity="0.95" stroke="#16a34a" stroke-width="3"/>
+                                <text x="132" y="132" text-anchor="middle" font-size="16" font-weight="800" fill="#15803d">Chất tham gia:</text>
+                                <text x="132" y="160" text-anchor="middle" font-size="17" font-weight="800" fill="#14532d">• Glucose</text>
+                                <text x="132" y="188" text-anchor="middle" font-size="17" font-weight="800" fill="#14532d">• Oxygen</text>
+
+                                <!-- Mũi tên chuyển hóa -->
+                                <line x1="215" y1="155" x2="315" y2="155" stroke="#15803d" stroke-width="6" marker-end="url(#arrowGreen)"/>
+                                <text x="262" y="142" text-anchor="middle" font-size="14" font-weight="800" fill="#9a3412">Phân giải</text>
+
+                                <!-- Sản phẩm (Đầu ra) -->
+                                <rect x="330" y="88" width="200" height="134" rx="18" fill="#ffffff" fill-opacity="0.95" stroke="#ea580c" stroke-width="3"/>
+                                <text x="430" y="116" text-anchor="middle" font-size="16" font-weight="800" fill="#c2410c">Sản phẩm tạo thành:</text>
+                                <text x="430" y="144" text-anchor="middle" font-size="17" font-weight="800" fill="#7c2d12">• Carbon dioxide</text>
+                                <text x="430" y="172" text-anchor="middle" font-size="17" font-weight="800" fill="#7c2d12">• Nước</text>
+                                <text x="430" y="202" text-anchor="middle" font-size="17" font-weight="900" fill="#d97706">⚡ Năng lượng (ATP)</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- CÂU 1 - HĐ1 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-emerald-900 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-emerald-600">Câu 1.</span> Hoàn thành bảng sau:
+                    </h3>
+                    <div class="overflow-x-auto rounded-2xl border-2 border-emerald-300 shadow-sm">
+                        <table class="w-full border-collapse bg-white text-left">
+                            <thead>
+                                <tr class="bg-emerald-200/80 text-emerald-950">
+                                    <th class="p-4 border-b-2 border-r border-emerald-300 font-extrabold w-5/12">Nội dung tìm hiểu</th>
+                                    <th class="p-4 border-b-2 border-emerald-300 font-extrabold w-7/12">Câu trả lời <span class="text-sm font-semibold text-emerald-700">(bấm vào từng ô trống để hiện đáp án)</span></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-emerald-200">
+                                <tr class="hover:bg-emerald-50/40">
+                                    <td class="p-4 border-r border-emerald-200 font-semibold text-slate-800">Các chất tham gia quá trình hô hấp tế bào</td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd1 rounded-xl px-4 py-3 w-full text-left" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">
+                                                <span>👆</span> Bấm để xem đáp án
+                                            </span>
+                                            <span class="answer-content font-extrabold">
+                                                Chất hữu cơ (chủ yếu là Glucose) và khí Oxygen
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-emerald-50/40">
+                                    <td class="p-4 border-r border-emerald-200 font-semibold text-slate-800">Các sản phẩm tạo thành</td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd1 rounded-xl px-4 py-3 w-full text-left" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">
+                                                <span>👆</span> Bấm để xem đáp án
+                                            </span>
+                                            <span class="answer-content font-extrabold">
+                                                Khí Carbon dioxide và Nước
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-emerald-50/40">
+                                    <td class="p-4 border-r border-emerald-200 font-semibold text-slate-800">Dạng năng lượng được tạo ra để tế bào sử dụng</td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd1 rounded-xl px-4 py-3 w-full text-left" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">
+                                                <span>👆</span> Bấm để xem đáp án
+                                            </span>
+                                            <span class="answer-content font-extrabold">
+                                                Năng lượng ATP
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-emerald-50/40">
+                                    <td class="p-4 border-r border-emerald-200 font-semibold text-slate-800">Bào quan chủ yếu thực hiện hô hấp tế bào ở tế bào nhân thực</td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd1 rounded-xl px-4 py-3 w-full text-left" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">
+                                                <span>👆</span> Bấm để xem đáp án
+                                            </span>
+                                            <span class="answer-content font-extrabold">
+                                                Ti thể
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CÂU 2 - HĐ1 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-emerald-900 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-emerald-600">Câu 2.</span> Điền từ thích hợp vào chỗ trống:
+                    </h3>
+                    <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 sm:p-6 leading-loose shadow-sm">
+                        Hô hấp tế bào là quá trình 
+                        <button type="button" class="reveal-slot slot-hd1 inline-flex items-center justify-center rounded-xl px-4 py-1 mx-1 my-1 align-middle" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 (1) .......</span>
+                            <span class="answer-content font-extrabold">phân giải</span>
+                        </button>
+                        các chất hữu cơ tạo thành 
+                        <button type="button" class="reveal-slot slot-hd1 inline-flex items-center justify-center rounded-xl px-4 py-1 mx-1 my-1 align-middle" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 (2) .......</span>
+                            <span class="answer-content font-extrabold">nước</span>
+                        </button>
+                        và 
+                        <button type="button" class="reveal-slot slot-hd1 inline-flex items-center justify-center rounded-xl px-4 py-1 mx-1 my-1 align-middle" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 (3) .......</span>
+                            <span class="answer-content font-extrabold">carbon dioxide</span>
+                        </button>, đồng thời giải phóng 
+                        <button type="button" class="reveal-slot slot-hd1 inline-flex items-center justify-center rounded-xl px-4 py-1 mx-1 my-1 align-middle" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 (4) .......</span>
+                            <span class="answer-content font-extrabold">năng lượng (ATP)</span>
+                        </button>.
+                    </div>
+                </div>
+
+                <!-- CÂU 3 - HĐ1 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-emerald-900 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-emerald-600">Câu 3.</span> Hoàn thành phương trình hô hấp tế bào dạng chữ:
+                    </h3>
+                    <div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                        <button type="button" class="reveal-slot slot-hd1 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 1</span>
+                            <span class="answer-content font-extrabold">Glucose</span>
+                        </button>
+
+                        <span class="text-3xl font-black text-emerald-700">+</span>
+
+                        <button type="button" class="reveal-slot slot-hd1 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 2</span>
+                            <span class="answer-content font-extrabold">Oxygen</span>
+                        </button>
+
+                        <span class="text-4xl font-black text-emerald-600 px-1">→</span>
+
+                        <button type="button" class="reveal-slot slot-hd1 rounded-2xl px-5 py-3 min-w-[165px] text-center" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 3</span>
+                            <span class="answer-content font-extrabold">Carbon dioxide</span>
+                        </button>
+
+                        <span class="text-3xl font-black text-emerald-700">+</span>
+
+                        <button type="button" class="reveal-slot slot-hd1 rounded-2xl px-5 py-3 min-w-[125px] text-center" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 4</span>
+                            <span class="answer-content font-extrabold">Nước</span>
+                        </button>
+
+                        <span class="text-3xl font-black text-emerald-700">+</span>
+
+                        <button type="button" class="reveal-slot slot-hd1 rounded-2xl px-5 py-3 min-w-[190px] text-center" onclick="toggleReveal(this)">
+                            <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 5</span>
+                            <span class="answer-content font-extrabold">Năng lượng (ATP)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CÂU 4 - HĐ1 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-emerald-900 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-emerald-600">Câu 4.</span> Nêu vai trò của hô hấp tế bào đối với cơ thể sinh vật:
+                    </h3>
+                    <div class="reveal-slot slot-hd1 rounded-2xl p-5 sm:p-6 w-full min-h-[110px] flex items-center" onclick="toggleReveal(this)">
+                        <div class="placeholder-content w-full text-center py-3">
+                            <span class="inline-flex items-center gap-2 font-bold text-lg">
+                                <span>👆</span> Bấm vào khung này để xem đáp án tự luận
+                            </span>
+                        </div>
+                        <div class="answer-content-block w-full space-y-2.5 font-semibold text-emerald-950">
+                            <p>• Phân giải các chất hữu cơ (chủ yếu là glucose) để giải phóng năng lượng ở dạng dễ sử dụng (ATP), cung cấp cho hầu hết các hoạt động sống của tế bào và cơ thể sinh vật (như sinh trưởng, phát triển, trao đổi chất, sinh sản,...).</p>
+                            <p>• Một phần nhỏ năng lượng được giải phóng dưới dạng nhiệt năng giúp duy trì thân nhiệt ổn định cho cơ thể.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================================= -->
+            <!-- HOẠT ĐỘNG 2: MỐI QUAN HỆ TỔNG HỢP VÀ PHÂN GIẢI CHẤT HỮU CƠ (TÍM/CAM)    -->
+            <!-- ======================================================================= -->
+            <section id="section-hd2" class="bg-[#fcf8ff]/95 border-2 border-purple-300 rounded-3xl p-5 sm:p-7 lg:p-8 shadow-md space-y-7">
+                
+                <!-- Tiêu đề Hoạt động 2 + Nút mở/ẩn riêng -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-purple-200 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-purple-600 text-white font-black px-4 py-1.5 rounded-2xl shadow-sm text-lg sm:text-xl">HOẠT ĐỘNG 2</span>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-purple-950">
+                            Mối quan hệ giữa tổng hợp và phân giải chất hữu cơ ở tế bào
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleSection('section-hd2', true)" class="bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                            ✓ Mở hết HĐ này
+                        </button>
+                        <button onclick="toggleSection('section-hd2', false)" class="bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+                            ✕ Ẩn hết HĐ này
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hướng dẫn & Ngân hàng 5 từ khóa gợi ý -->
+                <div class="bg-white/90 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <p class="text-purple-950 font-medium italic">
+                        📖 <strong>Hướng dẫn:</strong> Đọc mục II trong SGK, sử dụng các từ sau đây để hoàn thành các yêu cầu:
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-sm font-bold text-slate-500 uppercase tracking-wider mr-1">Ngân hàng từ:</span>
+                        <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold px-4 py-1.5 rounded-full shadow-sm">Glucose</span>
+                        <span class="bg-sky-100 text-sky-900 border border-sky-300 font-extrabold px-4 py-1.5 rounded-full shadow-sm">Carbon dioxide</span>
+                        <span class="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-4 py-1.5 rounded-full shadow-sm">ATP</span>
+                        <span class="bg-cyan-100 text-cyan-900 border border-cyan-300 font-extrabold px-4 py-1.5 rounded-full shadow-sm">Nước</span>
+                        <span class="bg-rose-100 text-rose-900 border border-rose-300 font-extrabold px-4 py-1.5 rounded-full shadow-sm">Oxygen</span>
+                    </div>
+                </div>
+
+                <!-- CÂU 1 - HĐ2 -->
+                <div class="space-y-4">
+                    <h3 class="font-extrabold text-purple-950 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-purple-600">Câu 1.</span> Hoàn thành hai phương trình dạng chữ:
+                    </h3>
+
+                    <!-- Phương trình 1: Tổng hợp -->
+                    <div class="bg-white border-2 border-purple-200 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="font-bold text-purple-900">
+                            1) Quá trình tổng hợp chất hữu cơ <span class="text-base font-medium text-slate-600">(Điều kiện: năng lượng ánh sáng đối với quang hợp)</span>:
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[165px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 1</span>
+                                <span class="answer-content font-extrabold">Carbon dioxide</span>
+                            </button>
+
+                            <span class="text-3xl font-black text-purple-700">+</span>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[130px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 2</span>
+                                <span class="answer-content font-extrabold">Nước</span>
+                            </button>
+
+                            <!-- Mũi tên có chữ trên/dưới -->
+                            <div class="flex flex-col items-center px-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-emerald-700 uppercase">Tổng hợp</span>
+                                <span class="text-3xl sm:text-4xl font-black text-purple-600 leading-none">━━━►</span>
+                                <span class="text-xs sm:text-sm font-bold text-amber-700">Năng lượng ánh sáng</span>
+                            </div>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 3</span>
+                                <span class="answer-content font-extrabold">Glucose</span>
+                            </button>
+
+                            <span class="text-3xl font-black text-purple-700">+</span>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 4</span>
+                                <span class="answer-content font-extrabold">Oxygen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Phương trình 2: Phân giải -->
+                    <div class="bg-white border-2 border-orange-200 rounded-2xl p-5 shadow-sm space-y-3">
+                        <div class="font-bold text-orange-900">
+                            2) Quá trình phân giải chất hữu cơ:
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 1</span>
+                                <span class="answer-content font-extrabold">Glucose</span>
+                            </button>
+
+                            <span class="text-3xl font-black text-orange-600">+</span>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[140px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 2</span>
+                                <span class="answer-content font-extrabold">Oxygen</span>
+                            </button>
+
+                            <!-- Mũi tên có chữ trên -->
+                            <div class="flex flex-col items-center px-2">
+                                <span class="text-xs sm:text-sm font-extrabold text-orange-700 uppercase">Phân giải</span>
+                                <span class="text-3xl sm:text-4xl font-black text-orange-500 leading-none">━━►</span>
+                            </div>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[165px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 3</span>
+                                <span class="answer-content font-extrabold">Carbon dioxide</span>
+                            </button>
+
+                            <span class="text-3xl font-black text-orange-600">+</span>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[125px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 4</span>
+                                <span class="answer-content font-extrabold">Nước</span>
+                            </button>
+
+                            <span class="text-3xl font-black text-orange-600">+</span>
+
+                            <button type="button" class="reveal-slot slot-hd2 rounded-2xl px-5 py-3 min-w-[120px] text-center" onclick="toggleReveal(this)">
+                                <span class="placeholder-content inline-flex items-center gap-1.5 font-bold text-base">👆 Ô trống 5</span>
+                                <span class="answer-content font-extrabold">ATP</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂU 2 - HĐ2 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-purple-950 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-purple-600">Câu 2.</span> Hoàn thành bảng so sánh:
+                    </h3>
+                    <div class="overflow-x-auto rounded-2xl border-2 border-purple-300 shadow-sm">
+                        <table class="w-full border-collapse bg-white text-left">
+                            <thead>
+                                <tr class="bg-purple-200/80 text-purple-950">
+                                    <th class="p-4 border-b-2 border-r border-purple-300 font-extrabold w-2/12">Tiêu chí</th>
+                                    <th class="p-4 border-b-2 border-r border-purple-300 font-extrabold w-5/12">Tổng hợp chất hữu cơ (quang hợp)</th>
+                                    <th class="p-4 border-b-2 border-purple-300 font-extrabold w-5/12">Phân giải chất hữu cơ (hô hấp)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-purple-200">
+                                <tr class="hover:bg-purple-50/40">
+                                    <td class="p-4 border-r border-purple-200 font-bold text-purple-950">Chất tham gia</td>
+                                    <td class="p-3 border-r border-purple-200">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Carbon dioxide và Nước</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Glucose (chất hữu cơ) và Oxygen</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50/40">
+                                    <td class="p-4 border-r border-purple-200 font-bold text-purple-950">Sản phẩm</td>
+                                    <td class="p-3 border-r border-purple-200">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Glucose (chất hữu cơ) và Oxygen</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Carbon dioxide, Nước và năng lượng (ATP)</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-purple-50/40">
+                                    <td class="p-4 border-r border-purple-200 font-bold text-purple-950">Sự biến đổi năng lượng</td>
+                                    <td class="p-3 border-r border-purple-200">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Tích lũy năng lượng (chuyển hóa năng lượng ánh sáng thành hóa năng tích lũy trong chất hữu cơ)</span>
+                                        </div>
+                                    </td>
+                                    <td class="p-3">
+                                        <div class="reveal-slot slot-hd2 rounded-xl px-4 py-3 w-full" onclick="toggleReveal(this)">
+                                            <span class="placeholder-content inline-flex items-center gap-2 font-bold text-base">👆 Bấm để xem đáp án</span>
+                                            <span class="answer-content font-extrabold">Giải phóng năng lượng (chuyển hóa hóa năng trong chất hữu cơ thành năng lượng ATP và nhiệt năng)</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CÂU 3 - HĐ2 -->
+                <div class="space-y-3">
+                    <h3 class="font-extrabold text-purple-950 text-lg sm:text-xl lg:text-2xl">
+                        <span class="text-purple-600">Câu 3.</span> Vì sao tổng hợp và phân giải chất hữu cơ là hai quá trình có biểu hiện trái ngược nhau nhưng phụ thuộc lẫn nhau?
+                    </h3>
+                    <div class="reveal-slot slot-hd2 rounded-2xl p-5 sm:p-6 w-full min-h-[120px] flex items-center" onclick="toggleReveal(this)">
+                        <div class="placeholder-content w-full text-center py-3">
+                            <span class="inline-flex items-center gap-2 font-bold text-lg">
+                                <span>👆</span> Bấm vào khung này để xem đáp án tự luận
+                            </span>
+                        </div>
+                        <div class="answer-content-block w-full space-y-2.5 font-semibold text-orange-950">
+                            <p>• <strong>Biểu hiện trái ngược nhau:</strong> Tổng hợp sử dụng carbon dioxide, nước và tích lũy năng lượng để tạo ra chất hữu cơ (glucose) và oxygen; ngược lại, phân giải (hô hấp) sử dụng chất hữu cơ (glucose) và oxygen để tạo thành carbon dioxide, nước và giải phóng năng lượng (ATP).</p>
+                            <p>• <strong>Phụ thuộc lẫn nhau:</strong> Sản phẩm của quá trình này là nguyên liệu cho quá trình kia. Quá trình tổng hợp tạo ra chất hữu cơ và oxygen làm nguyên liệu cho hô hấp; ngược lại, hô hấp tạo ra carbon dioxide, nước và cung cấp năng lượng ATP cho quá trình tổng hợp.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER GỌN NHẸ -->
+    <footer class="w-full py-4 text-center text-sm text-slate-500 font-medium">
+        Phiếu học tập tương tác • Khoa học tự nhiên 7 – Bài 25: Hô hấp tế bào
+    </footer>
+
+    <!-- JAVASCRIPT XỬ LÝ TƯƠNG TÁC, ÂM THANH & TOÀN MÀN HÌNH -->
+    <script>
+        // Trạng thái ứng dụng
+        let soundEnabled = true;
+        let currentFontSize = window.innerWidth <= 768 ? 16 : 20;
+        let audioCtx = null;
+
+        // Khởi tạo AudioContext an toàn khi người dùng tương tác
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Tạo tiếng "ting" nhẹ vui tai khi mở đáp án, tiếng trầm nhẹ khi ẩn
+        function playChime(isRevealing) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+
+                if (isRevealing) {
+                    // Tiếng ting sáng vui tai
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.exponentialRampToValueAtTime(990, now + 0.12);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else {
+                    // Tiếng pop nhẹ khi ẩn
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn âm thanh
+            }
+        }
+
+        // Bấm vào từng ô trống để hiện/ẩn đáp án
+        function toggleReveal(element) {
+            const isRevealed = element.classList.toggle('revealed');
+            element.classList.remove('animate-pop');
+            // Trigger reflow để chạy lại animation
+            void element.offsetWidth;
+            element.classList.add('animate-pop');
+
+            playChime(isRevealed);
+            updateProgress();
+        }
+
+        // Cập nhật bộ đếm tiến độ X / Y
+        function updateProgress() {
+            const allSlots = document.querySelectorAll('.reveal-slot');
+            const revealedSlots = document.querySelectorAll('.reveal-slot.revealed');
+            const counterEl = document.getElementById('progress-count');
+            if (counterEl) {
+                counterEl.textContent = `${revealedSlots.length} / ${allSlots.length}`;
+            }
+        }
+
+        // Hiện tất cả đáp án
+        function revealAll() {
+            const allSlots = document.querySelectorAll('.reveal-slot');
+            allSlots.forEach(slot => {
+                if (!slot.classList.contains('revealed')) {
+                    slot.classList.add('revealed', 'animate-pop');
+                }
+            });
+            playChime(true);
+            updateProgress();
+        }
+
+        // Ẩn tất cả đáp án
+        function hideAll() {
+            const allSlots = document.querySelectorAll('.reveal-slot');
+            allSlots.forEach(slot => {
+                slot.classList.remove('revealed', 'animate-pop');
+            });
+            playChime(false);
+            updateProgress();
+        }
+
+        // Mở hoặc ẩn hết đáp án trong 1 Hoạt động cụ thể
+        function toggleSection(sectionId, shouldReveal) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+            const slots = section.querySelectorAll('.reveal-slot');
+            slots.forEach(slot => {
+                if (shouldReveal) {
+                    slot.classList.add('revealed', 'animate-pop');
+                } else {
+                    slot.classList.remove('revealed', 'animate-pop');
+                }
+            });
+            playChime(shouldReveal);
+            updateProgress();
+        }
+
+        // Chuyển chế độ lọc: Xem tất cả | Hoạt động 1 | Hoạt động 2
+        function setFilter(mode) {
+            const hd1 = document.getElementById('section-hd1');
+            const hd2 = document.getElementById('section-hd2');
+            const tabs = ['all', 'hd1', 'hd2'];
+
+            tabs.forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                if (btn) {
+                    if (t === mode) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+
+            if (mode === 'all') {
+                hd1.classList.remove('hidden');
+                hd2.classList.remove('hidden');
+            } else if (mode === 'hd1') {
+                hd1.classList.remove('hidden');
+                hd2.classList.add('hidden');
+            } else if (mode === 'hd2') {
+                hd1.classList.add('hidden');
+                hd2.classList.remove('hidden');
+            }
+        }
+
+        // Thu gọn / Mở rộng Sơ đồ Hình 25.1
+        function toggleDiagram() {
+            const container = document.getElementById('diagram-container');
+            const btnText = document.getElementById('diagram-btn-text');
+            const isHidden = container.classList.toggle('hidden');
+            if (isHidden) {
+                btnText.textContent = 'Xem sơ đồ minh họa Hình 25.1: Hô hấp ở tế bào';
+            } else {
+                btnText.textContent = 'Thu gọn sơ đồ Hình 25.1';
+                container.classList.add('animate-pop');
+            }
+        }
+
+        // Bật / Tắt âm thanh
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('btn-sound');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                btn.classList.remove('opacity-60');
+                playChime(true);
+            } else {
+                icon.textContent = '🔇';
+                btn.classList.add('opacity-60');
+            }
+        }
+
+        // Tăng / Giảm cỡ chữ
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(30, Math.max(14, currentFontSize + delta));
+            document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+        }
+
+        // Bật / Tắt chế độ Toàn màn hình (Fullscreen API)
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    }
+                }
+            } catch (err) {
+                // Trình duyệt không hỗ trợ hoặc bị chặn bởi iframe
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const fsText = document.getElementById('fs-text');
+            if (fsText) {
+                fsText.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+            }
+        });
+
+        // Khởi tạo bộ đếm khi tải trang xong
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
